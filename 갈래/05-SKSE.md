@@ -68,7 +68,7 @@ $env:DEPLOY_DIR = "G:\MO2\mods\MyCoolPlugin"; .\build.cmd
 2. MO2의 실행 목록에서 **SKSE(`skse64_loader.exe`)** 를 골라 실행합니다. 게임을 그냥 실행하면 SKSE 플러그인이 로드되지 않습니다.
 3. 새 게임을 시작하거나 세이브를 불러옵니다.
 
-템플릿 그대로 빌드했다면 다음이 보여야 합니다. 2026-11-23에 AE 1.6.1170에서 세이브를 불러와 1~3을 확인했습니다(새 게임 시작은 시험하지 않았습니다). 2026-12-03에 2번의 로그 위치를 바꿨고, 바뀐 위치는 게임에서 아직 확인하지 않았습니다.
+템플릿 그대로 빌드했다면 다음이 보여야 합니다. AE 1.6.1170에서 세이브를 불러와 확인했습니다(1~3은 2026-11-23, 로그 위치를 바꾼 뒤 1~2는 2026-12-03). 새 게임 시작은 시험하지 않았습니다.
 
 1. `문서\My Games\Skyrim Special Edition\SKSE\skse64.log`에 `plugin MyPlugin.dll (...) loaded correctly`가 있습니다. SKSE가 플러그인을 불러왔다는 뜻입니다.
 2. `MyPlugin.log`에 `starting`, `Game data loaded`, `Game loaded ...`(새 게임이면 `New game ...`), `Notification requested` 줄이 있습니다.
