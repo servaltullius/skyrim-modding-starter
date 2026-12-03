@@ -16,7 +16,7 @@ AI 코딩 도구로 스카이림 모드를 고치고 만들려는 사람을 위�
 | 항목 | 지원 | 비고 |
 |---|---|---|
 | 운영체제 | Windows x64 | houseCARL이 Windows 전용 |
-| 게임 | Skyrim Special Edition / Anniversary Edition | 이 키트는 **AE 1.6.1170** 환경에서 만들었습니다. 1.5.97, GOG판, 1.7.x에서는 시험하지 않았습니다. VR은 대상이 아닙니다. |
+| 게임 | Skyrim Special Edition / Anniversary Edition | 이 키트는 **AE 1.6.1170** 환경에서 만들었습니다. 1.5.97, GOG판, 1.7.x에서는 시험하지 않았습니다. SKSE 템플릿은 1.5.97, 1.6.x, 1.7.x를 대상으로 합니다(게임에서는 1.6.1170만 확인). VR은 대상이 아닙니다. |
 | 모드 관리자 | **Mod Organizer 2** | houseCARL이 MO2 인스턴스를 읽습니다. **Vortex는 지원하지 않습니다.** |
 | AI 앱 | Claude 데스크톱 앱의 Code 탭 / Claude Code CLI **2.1.143 이상**, 또는 **OpenAI Codex** | 유료 요금제가 필요할 수 있으니 각 앱의 안내를 확인하세요. |
 | houseCARL | 2.1.2에서 확인 | [github.com/Avick3110/houseCARL](https://github.com/Avick3110/houseCARL) (GPL-3.0). 이 키트에 포함하지 않으며, 직접 받아 설치합니다. |
@@ -71,7 +71,7 @@ skyrim-modding-starter/
 이 키트는 [MIT 라이선스](LICENSE)입니다. 자유롭게 복사하고 고쳐서 쓸 수 있습니다.
 
 - **houseCARL**(GPL-3.0)은 이 키트에 들어 있지 않습니다. 각자 [houseCARL 저장소](https://github.com/Avick3110/houseCARL)에서 받아 설치합니다.
-- `skse-template`이 쓰는 **CommonLibSSE-NG** 등 라이브러리도 들어 있지 않습니다. 빌드할 때 vcpkg가 내려받으며, 각 라이브러리의 라이선스를 따릅니다.
+- `skse-template`이 쓰는 **CommonLibSSE-NG**(GPL-3.0-or-later) 등 라이브러리도 들어 있지 않습니다. 빌드할 때 vcpkg가 내려받아 DLL에 넣습니다. 혼자 쓸 때는 소스를 공개할 필요가 없습니다. DLL을 넥서스 등에 배포할 때는 소스도 공개해야 합니다(`갈래/05-SKSE.md`의 "배포용 zip" 참고). [CommonLibSSE-NG 라이선스](https://github.com/alandtse/CommonLibSSE-NG/tree/v12.1.0#license)
 
 ## 이 키트가 하지 않는 것
 

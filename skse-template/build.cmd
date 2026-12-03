@@ -27,7 +27,7 @@ if not defined KIT_VCPKG_ROOT if exist "C:\vcpkg\scripts\buildsystems\vcpkg.cmak
 if not defined KIT_VCPKG_ROOT if exist "%USERPROFILE%\vcpkg\scripts\buildsystems\vcpkg.cmake" set "KIT_VCPKG_ROOT=%USERPROFILE%\vcpkg"
 if not defined KIT_VCPKG_ROOT goto no_vcpkg
 if not exist "%KIT_VCPKG_ROOT%\scripts\buildsystems\vcpkg.cmake" goto bad_vcpkg
-rem The compiler flags in cmake\triplets carry the vcpkg path; a space in it splits the flag.
+rem Keep the vcpkg installation in the short path used by the setup guide.
 if not "%KIT_VCPKG_ROOT: =%"=="%KIT_VCPKG_ROOT%" goto vcpkg_space
 
 if not defined SKSE_BUILD_ROOT set "SKSE_BUILD_ROOT=%SystemDrive%\skse-build"
@@ -37,18 +37,18 @@ rem The trim runs in a subroutine: %DEPLOY_DIR:~-1% written on a line here break
 if defined DEPLOY_DIR call :trim_deploy_dir
 
 rem --- Visual Studio: prefer 2022 (v143), the toolset this template was tested with; otherwise a newer one
-set "VSWHERE=%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe"
-if not exist "%VSWHERE%" goto no_vs
-rem A name of its own per run, so two builds at the same time do not read each other's file
-set "KIT_VSDIR_FILE=%TEMP%\skse-template-vsdir-%RANDOM%%RANDOM%.txt"
+set "KIT_VS_INSTALLER=%ProgramFiles(x86)%\Microsoft Visual Studio\Installer"
+if not exist "%KIT_VS_INSTALLER%\vswhere.exe" goto no_vs
 set "KIT_VSDIR="
-"%VSWHERE%" -version "[17.0,18.0)" -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -latest -property installationPath > "%KIT_VSDIR_FILE%"
-set /p KIT_VSDIR=<"%KIT_VSDIR_FILE%"
-if not defined KIT_VSDIR "%VSWHERE%" -version 17.0 -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -latest -property installationPath > "%KIT_VSDIR_FILE%"
-if not defined KIT_VSDIR set /p KIT_VSDIR=<"%KIT_VSDIR_FILE%"
-del "%KIT_VSDIR_FILE%" >nul 2>&1
+pushd "%KIT_VS_INSTALLER%" || goto no_vs
+for %%V in ("[17.0,18.0)" "17.0") do if not defined KIT_VSDIR (
+    for /f "delims=" %%I in ('.\vswhere.exe -version "%%~V" -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -latest -property installationPath') do set "KIT_VSDIR=%%I"
+)
+popd
 if not defined KIT_VSDIR goto no_vs
 
+rem vcvars64 calls vswhere by name, even when Windows disables looking in the current directory.
+set "PATH=%KIT_VS_INSTALLER%;%PATH%"
 call "%KIT_VSDIR%\VC\Auxiliary\Build\vcvars64.bat" >nul
 if errorlevel 1 goto vcvars_failed
 set "VCPKG_ROOT=%KIT_VCPKG_ROOT%"

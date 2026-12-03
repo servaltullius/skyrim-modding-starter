@@ -9,12 +9,17 @@
 // Replace OnDataLoaded / OnGameStarted with your own code. Keep the logging: it is the first thing to read
 // when something does not work.
 
-#include "Log.h"
+#include <spdlog/sinks/ostream_sink.h>
 
 #include <atomic>
+#include <exception>
+#include <filesystem>
 #include <format>
+#include <fstream>
+#include <memory>
 #include <string>
 #include <string_view>
+#include <system_error>
 
 namespace
 {
@@ -28,15 +33,44 @@ namespace
         return std::format("{} {}", plugin->GetName(), plugin->GetVersion().string("."sv));
     }
 
+    // The logger writes here for as long as the game runs.
+    std::ofstream g_logFile;
+
+    void InitializeLogging()
+    {
+        try {
+            const auto directory = SKSE::log::log_directory();
+            if (!directory) {
+                return;
+            }
+            std::error_code error;
+            std::filesystem::create_directories(*directory, error);
+
+            // Keep this a path. Turning it into a std::string fails when the Documents path has characters the
+            // Windows language setting lacks (a Korean account name on an English Windows).
+            const std::string name(SKSE::PluginDeclaration::GetSingleton()->GetName());
+            const auto logPath = *directory / std::format("{}.log", name);
+            g_logFile.open(logPath, std::ios::binary | std::ios::trunc);
+            if (!g_logFile) {
+                return;
+            }
+
+            auto sink = std::make_shared<spdlog::sinks::ostream_sink_mt>(g_logFile);
+            spdlog::set_default_logger(std::make_shared<spdlog::logger>(name, std::move(sink)));
+            spdlog::set_level(spdlog::level::info);
+            spdlog::flush_on(spdlog::level::info);
+        } catch (const std::exception&) {
+            // No log file. The plugin still runs; there is nowhere to report this.
+        }
+    }
+
     void RequestLoadedNotification()
     {
-        // DebugNotification returns nothing: this only proves the request was made, not that it was seen.
-        RE::DebugNotification(std::format("{} loaded", PluginTitle()).c_str());
+        RE::SendHUDMessage::ShowHUDMessage(std::format("{} loaded", PluginTitle()).c_str());
         SKSE::log::info("Notification requested");
     }
 
-    // Waits for the loading screen to close. Observed on AE 1.6.1170: the close event arrives after the
-    // load message, and the notification shows from this callback.
+    // Shows the pending notification when the loading screen closes.
     class LoadingMenuWatcher final : public RE::BSTEventSink<RE::MenuOpenCloseEvent>
     {
     public:
@@ -138,19 +172,18 @@ namespace
     }
 }
 
-SKSEPluginLoad(const SKSE::LoadInterface* skse)
+SKSE_PLUGIN_LOAD(const SKSE::LoadInterface* skse)
 {
-    InitializeLogging(SKSE::PluginDeclaration::GetSingleton()->GetName());
+    InitializeLogging();
     SKSE::log::info("{} starting", PluginTitle());
 
-    // Keep this check above SKSE::Init. On game 1.7 this CommonLibSSE-NG cannot open the Address Library:
-    // SKSE::Init shows an error box and closes the game.
-    if (const auto runtime = skse->RuntimeVersion(); runtime.minor() != 5 && runtime.minor() != 6) {
-        SKSE::log::warn("Game version {} is not supported (only 1.5 and 1.6 are); the plugin will do nothing",
+    // Check the game version before anything can read the Address Library.
+    if (const auto runtime = skse->RuntimeVersion(); runtime < REL::Version(1, 5, 97) || runtime >= REL::Version(1, 8)) {
+        SKSE::log::warn("Game version {} is not supported (only 1.5.97, 1.6 and 1.7 are); the plugin will do nothing",
             runtime.string("."sv));
         return true;
     }
-    SKSE::Init(skse);
+    SKSE::Init(skse, { .log = false });
 
     auto* messaging = SKSE::GetMessagingInterface();
     if (!messaging || !messaging->RegisterListener(OnSKSEMessage)) {

@@ -49,23 +49,14 @@ if(DEPLOY_DIR)
 endif()
 
 find_package(CommonLibSSE CONFIG REQUIRED)
+include(cmake/trim-paths.cmake)
 
 add_commonlibsse_plugin(${PROJECT_NAME}
     SOURCES
         src/main.cpp
-        src/Log.cpp
 )
 target_precompile_headers(${PROJECT_NAME} PRIVATE src/PCH.h)
 target_include_directories(${PROJECT_NAME} PRIVATE src)
-
-# Keep build-machine paths (which can contain your Windows user name) out of the DLL:
-# __FILE__ / std::source_location strings become relative. No trailing backslash, it would escape the quote.
-file(TO_NATIVE_PATH "${CMAKE_SOURCE_DIR}" PLUGIN_SOURCE_PREFIX)
-file(TO_NATIVE_PATH "${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/include" PLUGIN_VCPKG_INCLUDE_PREFIX)
-target_compile_options(${PROJECT_NAME} PRIVATE
-    "/d1trimfile:${PLUGIN_SOURCE_PREFIX}"
-    "/d1trimfile:${PLUGIN_VCPKG_INCLUDE_PREFIX}"
-)
 
 # package/: the layout of an MO2 mod folder. Built as real outputs, so a deleted or stale copy is
 # rebuilt on the next build even when the DLL itself did not change.
@@ -83,7 +74,14 @@ add_custom_command(
 # with the binary. Copy every vcpkg copyright file of this build into package/<PluginName>-licenses.
 set(PLUGIN_LICENSE_DIR_NAME "${PROJECT_NAME}-licenses")
 file(GLOB PLUGIN_COPYRIGHT_FILES "${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/share/*/copyright")
-set(PLUGIN_LICENSE_OUTPUTS "")
+set(PLUGIN_LICENSE_OUTPUTS "${PACKAGE_DIR}/${PLUGIN_LICENSE_DIR_NAME}/skse-template.txt")
+add_custom_command(
+    OUTPUT "${PLUGIN_LICENSE_OUTPUTS}"
+    COMMAND ${CMAKE_COMMAND} -E make_directory "${PACKAGE_DIR}/${PLUGIN_LICENSE_DIR_NAME}"
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different "${CMAKE_CURRENT_SOURCE_DIR}/LICENSE" "${PLUGIN_LICENSE_OUTPUTS}"
+    DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/LICENSE"
+    VERBATIM
+)
 foreach(_copyright IN LISTS PLUGIN_COPYRIGHT_FILES)
     get_filename_component(_package_dir "${_copyright}" DIRECTORY)
     get_filename_component(_package_name "${_package_dir}" NAME)

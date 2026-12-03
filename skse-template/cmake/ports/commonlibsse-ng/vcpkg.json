@@ -1,0 +1,16 @@
+{
+  "name": "commonlibsse-ng",
+  "version-semver": "12.1.0",
+  "description": "CommonLibSSE-NG for Skyrim SE and AE plugins",
+  "homepage": "https://github.com/alandtse/CommonLibSSE-NG",
+  "license": "GPL-3.0-or-later",
+  "supports": "windows & x64 & !uwp",
+  "dependencies": [
+    "directxtk",
+    "rapidcsv",
+    "spdlog",
+    "xbyak",
+    { "name": "vcpkg-cmake", "host": true },
+    { "name": "vcpkg-cmake-config", "host": true }
+  ]
+}

@@ -40,7 +40,7 @@ houseCARL 도구가 없거나 오류가 나면, 추측으로 진행하지 말고
 - 확인하지 못한 것은 "미확인"이라고 표시하고, 무엇으로 확인할 수 있는지 함께 적는다.
 - 플러그인 내용은 houseCARL `housecarl_records`로 읽는다. 바이너리를 정규식으로 긁어 판단하지 않는다.
 - `housecarl_records`는 기본적으로 **지금 켜진 로드오더에서 이기는 값**을 보여 준다. 방금 쓴 (아직 꺼진) 패치를 확인할 때는 그 플러그인을 `source`로 지정하고, 같은 이름의 파일이 여러 모드에 있으면 모드 폴더까지 지정한다.
-- SKSE 플러그인 코드는 **빌드에 쓰는 설치된 CommonLibSSE-NG 헤더**(`<빌드 폴더>\vcpkg_installed\...\include`)를 기준으로 쓴다. houseCARL `skse-plugin-authoring` 스킬은 다른 계열(alandtse `ng` 4.x)의 CommonLibSSE-NG를 기준으로 쓰였으므로, 스킬의 예시와 헤더가 다르면 헤더를 따른다. 이 키트 템플릿은 CharmedBaryon 계열 3.7.0이다(2026-11-23 확인).
+- SKSE 플러그인 코드는 **빌드에 쓰는 설치된 CommonLibSSE-NG 헤더**(`<빌드 폴더>\vcpkg_installed\...\include`)를 기준으로 쓴다. 이 키트 템플릿은 alandtse/CommonLibSSE-NG v12.1.0을 쓴다. houseCARL `skse-plugin-authoring` 스킬의 예시와 설치된 헤더가 다르면 헤더를 따른다.
 - "게임에서 확인해야 아는 것"(이벤트 순서, 실제 화면, 타이밍, 크래시가 사라졌는지)은 확인된 것으로 말하지 않는다. 사용자 확인 목록으로 넘긴다.
 
 ## 쓰기 규칙

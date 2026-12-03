@@ -1,28 +1,27 @@
 # SKSE 플러그인 템플릿
 
-CommonLibSSE-NG(CharmedBaryon 계열 3.7.0)로 SKSE 플러그인을 만드는 최소 틀입니다.
+alandtse/CommonLibSSE-NG v12.1.0으로 SKSE 플러그인을 만드는 최소 틀입니다.
 설치와 빌드 방법은 키트의 `갈래/05-SKSE.md`에 있습니다. 이 폴더만 따로 복사해 쓸 때도 키트 폴더는 지우지 말고 두세요.
 
-라이선스: MIT(`LICENSE`). 빌드한 DLL에는 CommonLibSSE-NG, spdlog, fmt 등 다른 라이브러리가 함께 들어가며, `build.cmd zip`이 그 라이선스 고지를 zip에 넣습니다.
+템플릿의 소스는 MIT 라이선스입니다(`LICENSE`). 빌드한 DLL에는 GPL-3.0-or-later인 CommonLibSSE-NG가 들어갑니다. 혼자 쓰면 따로 할 일은 없습니다. 넥서스 등에 DLL을 배포할 때는 플러그인 폴더 전체(소스, `build.cmd`, `cmake` 폴더 포함)를 GPL 호환 라이선스로 공개 저장소에 올리고, 배포 페이지에 그 주소를 적으세요. 라이브러리 소스는 `cmake/ports`에 적힌 주소와 버전으로 받을 수 있습니다. `build.cmd zip`은 라이선스 고지만 넣어 줍니다. [CommonLibSSE-NG 라이선스](https://github.com/alandtse/CommonLibSSE-NG/tree/v12.1.0#license)
 
 ## 들어 있는 것
 
 | 파일 | 역할 |
 |---|---|
 | `src/main.cpp` | 플러그인 코드. 로그를 남기고, 새 게임을 시작하거나 세이브를 불러오면 로딩 화면이 닫힌 뒤 왼쪽 위에 알림을 띄웁니다. |
-| `src/Log.cpp`, `src/Log.h` | 로그 파일을 여는 코드. 고칠 일이 없습니다. |
 | `src/PCH.h` | 미리 컴파일하는 헤더 |
 | `CMakeLists.txt` | 플러그인 이름·버전, 빌드 결과를 `package\SKSE\Plugins`로 복사, 라이선스 고지 복사, MO2 폴더로 복사(선택), 배포용 zip |
 | `CMakePresets.json` | 빌드 설정. 빌드 파일은 이 폴더 밖(`SKSE_BUILD_ROOT`, 기본 `C:\skse-build`)에 만듭니다. |
-| `vcpkg.json`, `vcpkg-configuration.json` | 의존 라이브러리(CommonLibSSE-NG)와 그 버전 고정 |
-| `cmake/triplets/` | 빌드 경로(사용자 이름이 든 경로)가 DLL에 남지 않게 하는 설정 |
+| `vcpkg.json`, `vcpkg-configuration.json`, `cmake/ports/` | 빌드에 필요한 라이브러리와 버전, CommonLibSSE-NG를 받아서 빌드하는 방법(그 안의 패치는 GPL) |
+| `cmake/triplets/`, `cmake/trim-paths.cmake` | 플러그인과 라이브러리의 빌드 경로(사용자 이름이 든 경로)가 DLL에 남지 않게 하는 설정 |
 | `build.cmd` | 빌드 실행 파일 |
 | `LICENSE` | 이 템플릿의 라이선스(MIT) |
 
 ## 로그와 게임 버전
 
 - 로그는 `skse64.log`와 같은 폴더(`문서\My Games\Skyrim Special Edition\SKSE`, GOG판은 `Skyrim Special Edition GOG\SKSE`)에 `<플러그인 이름>.log`로 생깁니다.
-- 게임 1.5.x와 1.6.x용입니다(게임에서 시험한 버전은 1.6.1170). 1.7.x에서는 로그에 이유만 남기고 아무것도 하지 않습니다(실제 1.7.x 게임에서는 미확인). VR은 대상이 아닙니다.
+- 게임 1.5.97, 1.6.x, 1.7.x를 대상으로 합니다. 게임에서는 1.6.1170(Steam판)에서만 확인했습니다. VR 1.4.x 등 지원 범위 밖의 버전으로 로드되면 로그에 이유를 남기고 플러그인 초기화를 건너뜁니다.
 
 ## 이름 바꾸기
 

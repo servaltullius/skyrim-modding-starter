@@ -1,0 +1,44 @@
+Changes to the install files of alandtse/CommonLibSSE-NG v12.1.0, made 2026-12-04.
+Under the licence of CommonLibSSE-NG (GPL-3.0-or-later), not the MIT licence of this template.
+
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -286,9 +286,12 @@ target_link_libraries(
+ 	DXGI.lib
+ 	ole32.lib
+ 	version.lib
+-	"$<$<BOOL:${ENABLE_SKYRIM_VR}>:${OPENVR_LIB_DIR}/openvr_api.lib>"
+ )
+ 
++if(ENABLE_SKYRIM_VR)
++	target_link_libraries("${PROJECT_NAME}" PUBLIC "${OPENVR_LIB_DIR}/openvr_api.lib")
++endif()
++
+ if(MSVC)
+ 	target_link_options(
+ 		"${PROJECT_NAME}"
+@@ -322,7 +325,9 @@ configure_file(
+ )
+ 
+ install(
+-	FILES "${CMAKE_CURRENT_BINARY_DIR}/${PROJECT_NAME}Config.cmake"
++	FILES
++		"${CMAKE_CURRENT_BINARY_DIR}/${PROJECT_NAME}Config.cmake"
++		"cmake/CommonLibSSE.cmake"
+ 	DESTINATION "${CMAKE_INSTALL_LIBDIR}/cmake/${PROJECT_NAME}"
+ )
+ 
+diff --git a/cmake/config.cmake.in b/cmake/config.cmake.in
+--- a/cmake/config.cmake.in
++++ b/cmake/config.cmake.in
+@@ -1,5 +1,6 @@
+-include("${CMAKE_CURRENT_LIST_DIR}/@PROJECT_NAME@-targets.cmake")
+-include("${CMAKE_CURRENT_LIST_DIR}/@PROJECT_NAME@.cmake")
+ include(CMakeFindDependencyMacro)
+-
+ find_dependency(spdlog CONFIG)
++find_dependency(directxtk CONFIG)
++
++include("${CMAKE_CURRENT_LIST_DIR}/@PROJECT_NAME@-targets.cmake")
++include("${CMAKE_CURRENT_LIST_DIR}/@PROJECT_NAME@.cmake")
