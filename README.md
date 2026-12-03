@@ -16,7 +16,7 @@ AI 코딩 도구로 스카이림 모드를 고치고 만들려는 사람을 위�
 | 항목 | 지원 | 비고 |
 |---|---|---|
 | 운영체제 | Windows x64 | houseCARL이 Windows 전용 |
-| 게임 | Skyrim Special Edition / Anniversary Edition | 이 키트는 **AE 1.6.1170** 환경에서 만들었습니다. 1.5.97, GOG판, 1.7.x에서는 시험하지 않았습니다. SKSE 템플릿은 1.5.97, 1.6.x, 1.7.x를 대상으로 합니다(게임에서는 1.6.1170만 확인). VR은 대상이 아닙니다. |
+| 게임 | Skyrim Special Edition / Anniversary Edition | 이 키트는 **AE 1.6.1170** 환경에서 만들었습니다. 1.5.97과 GOG판에서는 시험하지 않았고, 1.7.x에서는 SKSE 템플릿만 시험했습니다. SKSE 템플릿은 1.5.97, 1.6.x, 1.7.x를 대상으로 합니다(게임에서는 1.6.1170과 1.7.104만 확인). VR은 대상이 아닙니다. |
 | 모드 관리자 | **Mod Organizer 2** | houseCARL이 MO2 인스턴스를 읽습니다. **Vortex는 지원하지 않습니다.** |
 | AI 앱 | Claude 데스크톱 앱의 Code 탭 / Claude Code CLI **2.1.143 이상**, 또는 **OpenAI Codex** | 유료 요금제가 필요할 수 있으니 각 앱의 안내를 확인하세요. |
 | houseCARL | 2.1.2에서 확인 | [github.com/Avick3110/houseCARL](https://github.com/Avick3110/houseCARL) (GPL-3.0). 이 키트에 포함하지 않으며, 직접 받아 설치합니다. |
