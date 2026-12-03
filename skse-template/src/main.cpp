@@ -1,25 +1,20 @@
 // Starter SKSE plugin.
 //
 // What it does, so you can tell it is loaded:
-//   - writes <PluginName>.log to CommonLibSSE-NG's log folder. That is usually
-//     Documents\My Games\Skyrim Special Edition\SKSE, but CommonLibSSE-NG reads the folder name from game
-//     memory, and on AE 1.6.1170 it was Documents\My Games\Skyrim.INI\SKSE (tested 2026-11-23).
+//   - writes <PluginName>.log next to skse64.log, in Documents\My Games\Skyrim Special Edition\SKSE
+//     (GOG: Skyrim Special Edition GOG\SKSE)
 //   - shows "<PluginName> <version> loaded" in the top-left corner when you start a new game or load a save,
 //     once the loading screen has closed (a notification shown while it is still up is gone before you see it)
 //
 // Replace OnDataLoaded / OnGameStarted with your own code. Keep the logging: it is the first thing to read
 // when something does not work.
 
-#include <spdlog/sinks/basic_file_sink.h>
+#include "Log.h"
 
 #include <atomic>
-#include <exception>
-#include <filesystem>
 #include <format>
-#include <memory>
 #include <string>
 #include <string_view>
-#include <system_error>
 
 namespace
 {
@@ -31,33 +26,6 @@ namespace
     {
         const auto* plugin = SKSE::PluginDeclaration::GetSingleton();
         return std::format("{} {}", plugin->GetName(), plugin->GetVersion().string("."sv));
-    }
-
-    void InitializeLogging()
-    {
-        auto logDirectory = SKSE::log::log_directory();
-        if (!logDirectory) {
-            return;
-        }
-
-        std::error_code error;
-        std::filesystem::create_directories(*logDirectory, error);
-        if (error) {
-            return;
-        }
-
-        try {
-            const auto* plugin = SKSE::PluginDeclaration::GetSingleton();
-            const auto logPath = *logDirectory / std::format("{}.log", plugin->GetName());
-            auto sink = std::make_shared<spdlog::sinks::basic_file_sink_mt>(logPath.string(), true);
-            auto logger = std::make_shared<spdlog::logger>(std::string(plugin->GetName()), std::move(sink));
-
-            spdlog::set_default_logger(std::move(logger));
-            spdlog::set_level(spdlog::level::info);
-            spdlog::flush_on(spdlog::level::info);
-        } catch (const std::exception&) {
-            // No log file. The plugin still runs; there is nowhere to report this.
-        }
     }
 
     void RequestLoadedNotification()
@@ -172,9 +140,17 @@ namespace
 
 SKSEPluginLoad(const SKSE::LoadInterface* skse)
 {
-    SKSE::Init(skse);
-    InitializeLogging();
+    InitializeLogging(SKSE::PluginDeclaration::GetSingleton()->GetName());
     SKSE::log::info("{} starting", PluginTitle());
+
+    // Keep this check above SKSE::Init. On game 1.7 this CommonLibSSE-NG cannot open the Address Library:
+    // SKSE::Init shows an error box and closes the game.
+    if (const auto runtime = skse->RuntimeVersion(); runtime.minor() != 5 && runtime.minor() != 6) {
+        SKSE::log::warn("Game version {} is not supported (only 1.5 and 1.6 are); the plugin will do nothing",
+            runtime.string("."sv));
+        return true;
+    }
+    SKSE::Init(skse);
 
     auto* messaging = SKSE::GetMessagingInterface();
     if (!messaging || !messaging->RegisterListener(OnSKSEMessage)) {

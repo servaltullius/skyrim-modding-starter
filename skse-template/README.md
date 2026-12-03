@@ -10,6 +10,7 @@ CommonLibSSE-NG(CharmedBaryon 계열 3.7.0)로 SKSE 플러그인을 만드는 �
 | 파일 | 역할 |
 |---|---|
 | `src/main.cpp` | 플러그인 코드. 로그를 남기고, 새 게임을 시작하거나 세이브를 불러오면 로딩 화면이 닫힌 뒤 왼쪽 위에 알림을 띄웁니다. |
+| `src/Log.cpp`, `src/Log.h` | 로그 파일을 여는 코드. 고칠 일이 없습니다. |
 | `src/PCH.h` | 미리 컴파일하는 헤더 |
 | `CMakeLists.txt` | 플러그인 이름·버전, 빌드 결과를 `package\SKSE\Plugins`로 복사, 라이선스 고지 복사, MO2 폴더로 복사(선택), 배포용 zip |
 | `CMakePresets.json` | 빌드 설정. 빌드 파일은 이 폴더 밖(`SKSE_BUILD_ROOT`, 기본 `C:\skse-build`)에 만듭니다. |
@@ -17,6 +18,11 @@ CommonLibSSE-NG(CharmedBaryon 계열 3.7.0)로 SKSE 플러그인을 만드는 �
 | `cmake/triplets/` | 빌드 경로(사용자 이름이 든 경로)가 DLL에 남지 않게 하는 설정 |
 | `build.cmd` | 빌드 실행 파일 |
 | `LICENSE` | 이 템플릿의 라이선스(MIT) |
+
+## 로그와 게임 버전
+
+- 로그는 `skse64.log`와 같은 폴더(`문서\My Games\Skyrim Special Edition\SKSE`, GOG판은 `Skyrim Special Edition GOG\SKSE`)에 `<플러그인 이름>.log`로 생깁니다.
+- 게임 1.5.x와 1.6.x용입니다(게임에서 시험한 버전은 1.6.1170). 1.7.x에서는 로그에 이유만 남기고 아무것도 하지 않습니다(실제 1.7.x 게임에서는 미확인). VR은 대상이 아닙니다.
 
 ## 이름 바꾸기
 
